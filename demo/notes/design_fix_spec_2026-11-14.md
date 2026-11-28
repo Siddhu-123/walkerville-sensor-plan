@@ -48,7 +48,7 @@ Use the original scene schema only:
 ## Welcome
 - Restore the original markup and classes from `main` (`welcome-top`, `welcome-kicker`, `welcome-heading`, `welcome-greeting`, `welcome-start`, "Start" button with "or press →", `welcome-footer`, `meta-block`, `team-grid`).
 - Greeting: 2 sentences on wet weather and where to place level sensors in Walkerville.
-- The team grid lists Abraham Paul Jaison, Ashis Jose Kalathil, Rijoy John, Satya Siddhartha Balanagu and Wimukthi Rajapaksha. Label: "Project Team · Capstone PG-S2-22".
+- The team grid lists Abraham Paul Jaison, Ashis Jose Kalathil, Rijoy John, B S Siddhartha and Wimukthi Rajapaksha. Label: "Project Team · Capstone PG-S2-22".
 
 ## Engine and CSS (engine.js, demo.css, welcome.css, demo.html)
 - Render act + separator + kicker in `.kicker` as on `main`. Restore `#actname` and the padded counter. Group the progress segments by act.

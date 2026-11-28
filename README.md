@@ -142,4 +142,4 @@ python3 demo/tools/build_sim4_regions.py
 
 ## Credits
 
-Adelaide University, Capstone PG-S2-22, with SA Water (Vineeth Maruvada and Adel) and academic supervisor Karamjit Kaur. Student team: Abraham Paul Jaison, Ashis Jose Kalathil, Rijoy John, Satya Siddhartha Balanagu and Wimukthi Rajapaksha.
+Adelaide University, Capstone PG-S2-22, with SA Water (Vineeth Maruvada and Adel) and academic supervisor Karamjit Kaur. Student team: Abraham Paul Jaison, Ashis Jose Kalathil, Rijoy John, B S Siddhartha and Wimukthi Rajapaksha.
