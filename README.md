@@ -1,30 +1,62 @@
-# Walkerville Sensor Plan
+<a id="readme-top"></a>
 
-> Guided Simulation 4 demo for Capstone PG-S2-22, the sensor-placement project with SA Water and Adelaide University.
+<div align="center">
+
+<h1>Walkerville Sensor Plan</h1>
+
+<p><b>A guided, 15-scene walk-through of where to place sensors on Walkerville's sewer network.</b><br/>
+Built for Capstone PG-S2-22 with SA Water and Adelaide University. Every figure is checked against saved Simulation 4 exports.</p>
+
+<p>
+  <a href="https://siddhu-123.github.io/walkerville-sensor-plan/demo.html"><b>Live demo</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![MapLibre GL JS](https://img.shields.io/badge/MapLibre-73A8E8?logo=openstreetmap&logoColor=white) ![Web](https://img.shields.io/badge/platform-web-blue) ![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
-**Live demo:** https://siddhu-123.github.io/walkerville-sensor-plan/demo.html
+</div>
 
-The GitHub Pages link serves `main`. Local changes appear there after they reach `main` and Pages publishes them.
+<p align="center"><img src="docs/screenshots/demo-start.jpg" alt="Opening screen of the Walkerville guided sensor-placement deck" width="900" /></p>
 
-## At a glance
+## Highlights
 
-| | |
-|---|---|
-| **What** | A static, guided walk-through of sensor placement on Walkerville's sewer network |
-| **Stack** | Vanilla JavaScript, MapLibre GL JS, Python checks |
-| **Status** | Complete (capstone demo) |
-| **Run it** | `python3 -m http.server 8766`, then open `demo.html` |
+- **One map, no reloads.** A single canvas stage and camera move between 15 scenes, from top view to tilted 3D.
+- **Numbers tied to source.** `demo/tools/check_facts.py` requires every numeric value in the fact tables to appear in the saved Simulation 4 exports.
+- **Generated, checked data.** `demo/tools/build_sim4_regions.py` rebuilds the region file, and the check compares it byte for byte.
+- **No build step.** Vanilla JavaScript and a vendored MapLibre GL JS run from any static server.
+- **Keyboard, wheel and touch.** The same deck is driven by arrow keys, mouse wheel, swipe, progress bar and full screen.
 
 ## Features
 
-- Welcome page plus 14 scenes on one Walkerville map, with camera moves between scenes.
-- Region triage, a staged sensor ladder, sensor-type comparison and held-out case charts.
-- Clickable manholes, citation tags and detail cards over a bundled basemap.
-- Keyboard, mouse wheel, swipe, progress-bar and full-screen controls.
-- Python checks for numeric facts, scene structure and writing rules.
-- A separate client presentation in `cloud-run/presentation/`: story page and detailed deck.
+### The guided deck
+
+- **Welcome plus 14 scenes.** One Walkerville map, with camera moves between scenes.
+- **The full argument.** Region triage, a staged sensor ladder, sensor-type comparison and held-out case charts.
+- **Explore the network.** Clickable manholes, citation tags and detail cards over a bundled basemap.
+- **Controls for every input.** Keyboard, mouse wheel, swipe, progress bar and full-screen controls.
+
+### Data and checks
+
+- **Source-checked numbers.** Python checks cover numeric facts, scene structure and writing rules.
+- **Separate client presentation.** `cloud-run/presentation/` holds a story page and a detailed deck.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Saved Simulation 4 exports"] --> B["build_sim4_regions.py"]
+  B --> C["sim4-regions.js"]
+  D["sim4-facts.js"] --> E["scenes.js templates"]
+  C --> F["engine.js"]
+  E --> F
+  G["MapLibre basemap"] --> F
+  F --> H["Canvas render and camera"]
+  H --> I["Guided 15-scene deck"]
+```
+
+The deck uses Simulation 4 from `gravity-sewer-osp main @ 10e6852`, saved under `demo/notes/sim4_source/`. Scene numbers are `{{tokens}}` resolved from `demo/sim4-facts.js`. Region membership, triage and baseline surcharge locations come from the generated `demo/sim4-regions.js`, built by `demo/tools/build_sim4_regions.py` from the saved exports. The "Open the simulation tool" link opens the [Simulation 4 workbench](https://abrahampaulj.github.io/gravity-sewer-osp/simulation4/index.html).
 
 ## Progress
 
@@ -39,11 +71,47 @@ The GitHub Pages link serves `main`. Local changes appear there after they reach
 
 Prerequisites: Python 3. Node.js and zsh are needed only for the checks.
 
-1. From the repository root, run `python3 -m http.server 8766`.
+### Run the deck
+
+1. Start a static server from the repository root:
+
+   ```sh
+   python3 -m http.server 8766
+   ```
+
 2. Open http://localhost:8766/demo.html.
 3. Click **Start** or press the right arrow key to walk through the scenes.
 
+The GitHub Pages link serves `main`. Local changes appear there after they reach `main` and Pages publishes them.
+
+### Run the checks
+
+The full gate needs Python 3, Node.js and zsh. From the repository root:
+
+```sh
+zsh demo/notes/check_deck.sh
+```
+
+This runs JavaScript syntax checks and `python3 demo/tools/check_facts.py`, requires exactly 15 scene objects (welcome plus 14), and checks writing rules, team names and limitations copy. It does not test browser layout or interactions.
+
+To check the data alone:
+
+```sh
+python3 demo/tools/check_facts.py
+```
+
+The facts check requires every numeric value in `facts`, `curves`, `budget_compare` and `holdout_k5`, including numbers inside strings, to appear in the saved source exports. It allows percent/fraction conversion rounded to whole percent and equivalent money formats. Derived exceptions must be listed with a reason in the script's `ALLOW` mapping. This checks that numbers appear in the source; it does not verify their meaning in each claim.
+
+The check also runs the region generator in a temporary directory and compares its output byte for byte with `demo/sim4-regions.js`, leaving the tracked file untouched. To regenerate that file intentionally:
+
+```sh
+python3 demo/tools/build_sim4_regions.py
+```
+
 ## Project structure
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 .
@@ -60,17 +128,17 @@ Prerequisites: Python 3. Node.js and zsh are needed only for the checks.
 └── vendor/                   # Bundled MapLibre GL JS
 ```
 
+</details>
+
 ## Tech stack
 
-- Vanilla JavaScript in the browser; no build step or package install.
-- MapLibre GL JS, vendored in `vendor/`, over an OpenStreetMap/CARTO basemap.
-- Python 3 for the static server, data checks and region generation.
-- Node.js for syntax and scene checks, driven by a zsh script.
-- GitHub Pages for the live demo.
-
-## How it works
-
-The deck uses Simulation 4 from `gravity-sewer-osp main @ 10e6852`, saved under `demo/notes/sim4_source/`. All scene numbers are `{{tokens}}` resolved from `demo/sim4-facts.js`. Region membership, triage and baseline surcharge locations come from the generated `demo/sim4-regions.js`, built by `demo/tools/build_sim4_regions.py` from the saved exports. The "Open the simulation tool" link opens the [Simulation 4 workbench](https://abrahampaulj.github.io/gravity-sewer-osp/simulation4/index.html).
+| Layer | Technology |
+|---|---|
+| Browser | Vanilla JavaScript; no build step or package install |
+| Map | MapLibre GL JS, vendored in `vendor/`, over an OpenStreetMap/CARTO basemap |
+| Server and checks | Python 3 for the static server, data checks and region generation |
+| Check runner | Node.js for syntax and scene checks, driven by a zsh script |
+| Hosting | GitHub Pages for the live demo |
 
 ## Scenes
 
@@ -103,30 +171,6 @@ The welcome page is followed by 14 scenes in four acts.
 
 These are uncalibrated model results. Rise rules, the pipe limit, float height and prices are assumed. Wet-weather level records are needed to decide between one sensor and five. The model does not include long-term sensor failures. The 485-home planning anchor comes from the Simulation 4 export; the underlying projection source is still needed.
 
-## Quick start for checks
-
-The full gate needs Python 3, Node.js and zsh. From the repository root:
-
-```sh
-zsh demo/notes/check_deck.sh
-```
-
-This runs JavaScript syntax checks and `python3 demo/tools/check_facts.py`, requires exactly 15 scene objects (welcome plus 14), and checks writing rules, team names and limitations copy. It does not test browser layout or interactions.
-
-To check the data alone:
-
-```sh
-python3 demo/tools/check_facts.py
-```
-
-The facts check requires every numeric value in `facts`, `curves`, `budget_compare` and `holdout_k5`, including numbers inside strings, to appear in the saved source exports. It allows percent/fraction conversion rounded to whole percent and equivalent money formats. Derived exceptions must be listed with a reason in the script's `ALLOW` mapping. This checks that numbers appear in the source; it does not verify their meaning in each claim.
-
-The check also runs the region generator in a temporary directory and compares its output byte for byte with `demo/sim4-regions.js`, leaving the tracked file untouched. To regenerate that file intentionally:
-
-```sh
-python3 demo/tools/build_sim4_regions.py
-```
-
 ## Controls
 
 | Action | How |
@@ -143,3 +187,5 @@ python3 demo/tools/build_sim4_regions.py
 ## Credits
 
 Adelaide University, Capstone PG-S2-22, with SA Water (Vineeth Maruvada and Adel) and academic supervisor Karamjit Kaur. Student team: Abraham Paul Jaison, Ashis Jose Kalathil, Rijoy John, B S Siddhartha and Wimukthi Rajapaksha.
+
+<p align="right"><a href="#readme-top">Back to top ↑</a></p>
