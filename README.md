@@ -18,7 +18,7 @@ Built for Capstone PG-S2-22 with SA Water and Adelaide University. Every figure 
 
 </div>
 
-<p align="center"><img src="docs/screenshots/demo-start.jpg" alt="Opening screen of the Walkerville guided sensor-placement deck" width="900" /></p>
+<p align="center"><img src="demo/readme/demo-start.jpg" alt="Opening screen of the Walkerville guided sensor-placement deck" width="900" /></p>
 
 ## Highlights
 
